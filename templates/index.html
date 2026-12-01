@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TruthLens | AI Fake News Detector</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <div class="brand">
+            <div class="brand-icon">T</div>
+            <span>Truth<span class="brand-highlight">Lens</span></span>
+        </div>
+
+        <div class="nav-label">
+            <span class="live-dot"></span>
+            AI-POWERED NEWS ANALYSIS
+        </div>
+
+        <!-- LOGGED-IN USER -->
+
+        <div class="user-navigation">
+
+            <span class="user-welcome">
+                Welcome, <strong>{{ full_name }}</strong>
+            </span>
+
+            <a href="{{ url_for('logout') }}" class="logout-button">
+                Logout
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <main class="main-container">
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="hero-tag">
+                <span>✦</span> INTELLIGENT NEWS VERIFICATION
+            </div>
+
+            <h1>
+                Don't just read the news.<br>
+                <span>Know the truth.</span>
+            </h1>
+
+            <p class="hero-description">
+                Analyze news articles using Machine Learning and
+                discover published fact-checks from trusted sources.
+                Make informed decisions before you believe or share.
+            </p>
+
+            <div class="feature-row">
+
+                <div class="feature">
+                    <span class="feature-icon">◈</span>
+                    Machine Learning
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">◎</span>
+                    Fact-Check Search
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">✓</span>
+                    Instant Analysis
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NEWS ANALYZER -->
+
+        <section class="analyzer-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-kicker">NEWS ANALYZER</span>
+                    <h2>Check your news</h2>
+                    <p>Enter a headline and the complete news article below.</p>
+                </div>
+
+                <div class="analyzer-icon">⌕</div>
+
+            </div>
+
+
+            <form method="POST" action="{{ url_for('home') }}">
+
+                <div class="form-group">
+
+                    <label for="headline">
+                        News headline
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="headline"
+                        name="headline"
+                        placeholder="Enter the news headline..."
+                        value="{{ headline }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="article">
+                        News article
+                        <span class="required">*</span>
+                    </label>
+
+                    <textarea
+                        id="article"
+                        name="article"
+                        rows="7"
+                        placeholder="Paste the complete news article here..."
+                        required
+                    >{{ article }}</textarea>
+
+                    <div class="input-hint">
+                        <span>ⓘ</span>
+                        More article context can help the ML model analyze the news.
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="analyze-button">
+                    <span>Analyze News</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ERROR MESSAGE -->
+
+        {% if error %}
+
+        <section class="error-card">
+
+            <div class="error-icon">!</div>
+
+            <div>
+                <h3>Analysis Error</h3>
+                <p>{{ error }}</p>
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- ANALYSIS RESULTS -->
+
+        {% if prediction %}
+
+        <section class="results-section">
+
+            <div class="results-heading">
+                <span class="section-kicker">ANALYSIS REPORT</span>
+                <h2>Your news analysis</h2>
+                <p>Here are the results generated by the system.</p>
+            </div>
+
+
+            <!-- MACHINE LEARNING RESULT -->
+
+            <div class="prediction-card">
+
+                <div class="result-top">
+
+                    <div>
+                        <span class="result-label">
+                            MACHINE LEARNING RESULT
+                        </span>
+
+                        <h3>News Classification</h3>
+                    </div>
+
+                    <div class="result-symbol">✦</div>
+
+                </div>
+
+
+                <div class="prediction-value
+                    {% if 'FAKE' in prediction.upper() %}
+                        fake-result
+                    {% else %}
+                        real-result
+                    {% endif %}">
+
+                    <span class="status-dot"></span>
+                    {{ prediction }}
+
+                </div>
+
+
+                <div class="confidence-area">
+
+                    <div class="confidence-heading">
+                        <span>Model confidence score</span>
+
+                        <strong>
+                            {{ "%.2f"|format(confidence|float) }}%
+                        </strong>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill"
+                             style="width: {{ confidence }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <p class="result-disclaimer">
+                    This is the model's confidence in its predicted class,
+                    not a guarantee that the news is true or false.
+                </p>
+
+            </div>
+
+
+            <!-- FACT CHECK SECTION -->
+
+            {% if fact_check_result %}
+
+            <div class="factcheck-card">
+
+                <div class="factcheck-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            INTERNET VERIFICATION
+                        </span>
+
+                        <h3>Published fact-check results</h3>
+                    </div>
+
+                    <div class="factcheck-icon">◎</div>
+
+                </div>
+
+
+                <div class="factcheck-message">
+                    {{ fact_check_result.message }}
+                </div>
+
+
+                {% if fact_check_result.reviews %}
+
+                <div class="review-list">
+
+                    {% for review in fact_check_result.reviews %}
+
+                    <article class="review-item">
+
+                        <div class="review-top">
+
+                            <span class="publisher-name">
+                                {{ review.publisher }}
+                            </span>
+
+                            <span class="relevance-badge
+                                {% if review.relevance == 'RELEVANT MATCH' %}
+                                    relevant
+                                {% else %}
+                                    related
+                                {% endif %}">
+
+                                {{ review.relevance }}
+
+                            </span>
+
+                        </div>
+
+
+                        <h4>{{ review.title }}</h4>
+
+
+                        <div class="review-detail">
+
+                            <span class="detail-label">
+                                Published claim
+                            </span>
+
+                            <p>{{ review.claim }}</p>
+
+                        </div>
+
+
+                        <div class="review-stats">
+
+                            <div class="stat">
+
+                                <span class="detail-label">
+                                    Publisher rating
+                                </span>
+
+                                <strong class="rating-text">
+                                    {{ review.rating }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="stat">
+
+                                <span class="detail-label">
+                                    Assessment
+                                </span>
+
+                                <strong>
+                                    {{ review.assessment }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="stat">
+
+                                <span class="detail-label">
+                                    Text similarity
+                                </span>
+
+                                <strong>
+                                    {{ review.relevance_score }}%
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="review-footer">
+
+                            <span class="review-date">
+                                {{ review.date[:10] }}
+                            </span>
+
+                            {% if review.url %}
+
+                            <a href="{{ review.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="source-link">
+
+                                Read original fact-check ↗
+
+                            </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+
+                {% else %}
+
+                <div class="no-results">
+
+                    <div class="no-results-icon">⌕</div>
+
+                    <h4>No matching published fact-checks found</h4>
+
+                    <p>
+                        This does not mean the submitted news is true.
+                        It only means the search did not find a sufficiently
+                        matching published fact-check.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="verification-note">
+
+                    <strong>Important:</strong>
+
+                    Related fact-checks may discuss similar topics without
+                    verifying your exact article. Similarity is based on
+                    shared words, not proof of factual accuracy. Always read
+                    the original publisher's review.
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- FACT CHECK SERVICE UNAVAILABLE -->
+
+            <div class="factcheck-card">
+
+                <div class="factcheck-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            INTERNET VERIFICATION
+                        </span>
+
+                        <h3>Published fact-check results</h3>
+                    </div>
+
+                    <div class="factcheck-icon">◎</div>
+
+                </div>
+
+                <div class="no-results">
+
+                    <div class="no-results-icon">⌕</div>
+
+                    <h4>Fact-check results unavailable</h4>
+
+                    <p>
+                        The Machine Learning prediction is available,
+                        but published fact-check results could not
+                        be retrieved for this analysis.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-brand">
+            <span class="brand-icon small-brand">T</span>
+            <strong>TruthLens</strong>
+        </div>
+
+        <p>
+            Fake News Detection System using Machine Learning
+            and Google Fact Check Tools API.
+        </p>
+
+        <span class="footer-copy">
+            © 2026 TruthLens · Academic Mini Project
+        </span>
+
+    </footer>
+
+</body>
+</html>
